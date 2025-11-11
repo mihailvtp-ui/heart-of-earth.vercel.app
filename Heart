@@ -1,0 +1,229 @@
+import React, { useEffect, useState } from "react"; import { motion } from "framer-motion";
+
+// ------------------------------------------------------------ // Heart of Earth — Hybrid Investor + Community Landing (React/Tailwind) // Single-file component. Drop into a Next.js project as app/page.tsx // or pages/index.tsx. TailwindCSS recommended. // Wallet connect: native MetaMask (no external libs) for future Web3. // ------------------------------------------------------------
+
+function classNames(...c) { return c.filter(Boolean).join(" "); }
+
+const navItems = [ { label: "Mission", href: "#mission" }, { label: "How It Works", href: "#how" }, { label: "Tokenomics", href: "#tokenomics" }, { label: "Projects", href: "#projects" }, { label: "Governance", href: "#governance" }, { label: "Partners", href: "#partners" }, { label: "Community", href: "#community" }, ];
+
+export default function HeartOfEarthLanding() { const [account, setAccount] = useState<string | null>(null); const [network, setNetwork] = useState<string | null>(null); const [error, setError] = useState<string | null>(null);
+
+useEffect(() => { const { ethereum } = window as any; if (!ethereum) return;
+
+const handleAccountsChanged = (accs: string[]) => {
+  setAccount(accs && accs.length ? accs[0] : null);
+};
+const handleChainChanged = async () => {
+  try {
+    const chainId = await ethereum.request({ method: "eth_chainId" });
+    setNetwork(chainId);
+  } catch (e) {}
+};
+
+ethereum.request({ method: "eth_accounts" }).then(handleAccountsChanged).catch(() => {});
+handleChainChanged();
+
+ethereum.on && ethereum.on("accountsChanged", handleAccountsChanged);
+ethereum.on && ethereum.on("chainChanged", handleChainChanged);
+return () => {
+  ethereum.removeListener && ethereum.removeListener("accountsChanged", handleAccountsChanged);
+  ethereum.removeListener && ethereum.removeListener("chainChanged", handleChainChanged);
+};
+
+}, []);
+
+const connect = async () => { setError(null); const { ethereum } = window as any; if (!ethereum) { setError("No wallet found. Please install MetaMask or a compatible wallet."); return; } try { const accs = await ethereum.request({ method: "eth_requestAccounts" }); setAccount(accs && accs.length ? accs[0] : null); const chainId = await ethereum.request({ method: "eth_chainId" }); setNetwork(chainId); } catch (e: any) { setError(e?.message ?? "Wallet connection rejected."); } };
+
+const short = (addr?: string | null) => (addr ? ${addr.slice(0, 6)}…${addr.slice(-4)} : "");
+
+return ( <div className="min-h-screen bg-white text-neutral-900"> {/* Top bar */} <header className="sticky top-0 z-40 backdrop-blur-md bg-white/80 border-b border-neutral-200"> <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between"> <a href="#" className="flex items-center gap-2"> <span className="h-8 w-8 rounded-full bg-gradient-to-br from-emerald-400 to-lime-500 shadow" /> <span className="font-semibold tracking-tight">Heart of Earth</span> </a> <nav className="hidden md:flex items-center gap-6"> {navItems.map((n) => ( <a key={n.href} href={n.href} className="text-sm hover:text-emerald-600 transition"> {n.label} </a> ))} </nav> <div className="flex items-center gap-2"> <button onClick={connect} className={classNames( "rounded-2xl px-4 py-2 text-sm font-medium shadow", account ? "bg-neutral-900 text-white hover:bg-neutral-800" : "bg-gradient-to-r from-emerald-500 to-green-600 text-white hover:from-emerald-600 hover:to-green-700" )} > {account ? ${short(account)}${network ?  · chain ${parseInt(network, 16)} : ""} : "Connect Wallet"} </button> </div> </div> </header>
+
+{/* Hero */}
+  <section className="relative overflow-hidden">
+    <div className="absolute inset-0 bg-gradient-to-b from-emerald-50 via-white to-white" />
+    <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20 md:py-28">
+      <div className="grid md:grid-cols-2 gap-10 items-center">
+        <div>
+          <motion.h1
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="text-4xl md:text-5xl font-extrabold tracking-tight"
+          >
+            Building the Future of <span className="text-emerald-600">Sustainable Innovation</span>
+          </motion.h1>
+          <p className="mt-5 text-lg text-neutral-700 max-w-prose">
+            Invest, govern, and grow with **$HEART** — the governance & utility token powering the **Heart of Earth** DAO. We fund real-world innovations in clean energy, regenerative retreats, beekeeping ecosystems, and education.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a href="#invest" className="rounded-2xl px-6 py-3 bg-neutral-900 text-white font-medium shadow hover:bg-neutral-800">Invest Now</a>
+            <a href="#community" className="rounded-2xl px-6 py-3 bg-white border border-neutral-300 font-medium hover:border-neutral-400">Join DAO</a>
+          </div>
+          {error && (
+            <p className="mt-4 text-sm text-red-600">{error}</p>
+          )}
+        </div>
+        <div className="md:pl-8">
+          <div className="rounded-3xl border border-neutral-200 shadow-sm p-6 bg-white">
+            <h3 className="font-semibold mb-2">At a glance</h3>
+            <ul className="space-y-2 text-sm text-neutral-700">
+              <li>• Fixed supply: 100,000,000 **$HEART**</li>
+              <li>• Treasury-backed funding for real-world projects</li>
+              <li>• Buyback & burn from project revenues</li>
+              <li>• DAO governance via community voting</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* Mission & Vision */}
+  <section id="mission" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
+    <div className="grid md:grid-cols-2 gap-10 items-start">
+      <div>
+        <h2 className="text-2xl md:text-3xl font-bold">Our Mission</h2>
+        <p className="mt-4 text-neutral-700 leading-relaxed">
+          **Heart of Earth** mobilizes capital and community to accelerate sustainable technologies and nature‑aligned living. We bridge Web3 finance with real assets to create measurable ecological and social value.
+        </p>
+      </div>
+      <div>
+        <h2 className="text-2xl md:text-3xl font-bold">Our Vision</h2>
+        <p className="mt-4 text-neutral-700 leading-relaxed">
+          A network of autonomous, self‑sufficient hubs — powered by clean energy, regenerative agriculture, wellness retreats, and education — governed transparently by token holders of **$HEART**.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  {/* How It Works */}
+  <section id="how" className="bg-emerald-50/60 border-y border-emerald-100">
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
+      <h2 className="text-2xl md:text-3xl font-bold">How It Works</h2>
+      <div className="mt-8 grid md:grid-cols-3 gap-6">
+        {[{
+          t: "Invest",
+          d: "Acquire **$HEART** on DEX. Funds flow to the DAO treasury and initial liquidity pool.",
+        },{
+          t: "Fund",
+          d: "DAO votes to allocate treasury into high‑impact projects (energy, retreats, beekeeping, education).",
+        },{
+          t: "Grow",
+          d: "Projects generate revenue → buyback & burn **$HEART** + optional dividends in stablecoins.",
+        }].map((b) => (
+          <div key={b.t} className="rounded-2xl bg-white p-6 border border-neutral-200 shadow-sm">
+            <h3 className="font-semibold">{b.t}</h3>
+            <p className="mt-2 text-sm text-neutral-700" dangerouslySetInnerHTML={{__html: b.d}} />
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {/* Tokenomics */}
+  <section id="tokenomics" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
+    <h2 className="text-2xl md:text-3xl font-bold">Tokenomics</h2>
+    <div className="mt-6 grid md:grid-cols-2 gap-8">
+      <div className="rounded-2xl border border-neutral-200 p-6">
+        <h4 className="font-semibold mb-2">Supply & Allocation</h4>
+        <ul className="text-sm text-neutral-700 space-y-2">
+          <li>• Total supply: 100,000,000 **$HEART**</li>
+          <li>• Initial circulating: 5,000,000 (5%)</li>
+          <li>• Treasury & R&D: 40%</li>
+          <li>• Community & Staking: 25%</li>
+          <li>• Liquidity & MM: 10%</li>
+          <li>• Team (4‑year vest): 15%</li>
+          <li>• Partners & Advisors (2‑year vest): 5%</li>
+        </ul>
+      </div>
+      <div className="rounded-2xl border border-neutral-200 p-6">
+        <h4 className="font-semibold mb-2">Value Drivers</h4>
+        <ul className="text-sm text-neutral-700 space-y-2">
+          <li>• Real‑world cashflows fund buybacks and burns</li>
+          <li>• Governance rights over project pipeline</li>
+          <li>• Staking for yield and voting power</li>
+          <li>• Locked liquidity for investor confidence</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  {/* Projects */}
+  <section id="projects" className="bg-white">
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
+      <h2 className="text-2xl md:text-3xl font-bold">Flagship Projects</h2>
+      <div className="mt-8 grid md:grid-cols-3 gap-6">
+        {[{
+          t: "Clean Energy",
+          d: "Solar micro‑grids, wind, bio‑energy for autonomous hubs.",
+        },{
+          t: "Retreat Centers",
+          d: "Regenerative wellness destinations with education and community programs.",
+        },{
+          t: "Beekeeping & Pollination",
+          d: "Next‑gen hives, biodiversity corridors, and local honey value‑chains.",
+        }].map((p) => (
+          <div key={p.t} className="rounded-2xl border border-neutral-200 p-6 shadow-sm">
+            <h3 className="font-semibold">{p.t}</h3>
+            <p className="mt-2 text-sm text-neutral-700">{p.d}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {/* Governance */}
+  <section id="governance" className="bg-emerald-50/60 border-y border-emerald-100">
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
+      <h2 className="text-2xl md:text-3xl font-bold">Governance</h2>
+      <p className="mt-4 text-neutral-700 max-w-3xl">
+        Proposals, discussions, and votes are conducted on‑chain and via an open forum. A multisig wallet executes community‑approved decisions. **Heart of Earth OÜ** acts as the legal agent of the DAO for contracts and compliance.
+      </p>
+      <div className="mt-6 flex flex-wrap gap-3">
+        <a href="#" className="rounded-2xl px-4 py-2 bg-white border border-neutral-300 hover:border-neutral-400 text-sm">View Governance Docs</a>
+        <a href="#" className="rounded-2xl px-4 py-2 bg-neutral-900 text-white hover:bg-neutral-800 text-sm">Open Forum</a>
+      </div>
+    </div>
+  </section>
+
+  {/* Partners */}
+  <section id="partners" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
+    <h2 className="text-2xl md:text-3xl font-bold">Partners</h2>
+    <p className="mt-3 text-neutral-700">We collaborate with innovators across energy tech, regenerative agriculture, Web3 tooling, and impact finance.</p>
+    <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-6 opacity-80">
+      {["Aurora Labs","GreenGrid","BeeNext","EduVerse"].map((name) => (
+        <div key={name} className="border border-neutral-200 rounded-xl h-16 flex items-center justify-center text-sm font-medium">
+          {name}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  {/* Community */}
+  <section id="community" className="bg-gradient-to-b from-white to-emerald-50">
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 text-center">
+      <h2 className="text-2xl md:text-3xl font-bold">Join the Community</h2>
+      <p className="mt-3 text-neutral-700 max-w-2xl mx-auto">Follow progress, participate in proposals, and co‑create the future with **$HEART** holders worldwide.</p>
+      <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+        <a href="#" className="rounded-2xl px-5 py-2.5 bg-neutral-900 text-white text-sm hover:bg-neutral-800">Telegram</a>
+        <a href="#" className="rounded-2xl px-5 py-2.5 bg-white border border-neutral-300 text-sm hover:border-neutral-400">Twitter</a>
+        <a href="#" className="rounded-2xl px-5 py-2.5 bg-white border border-neutral-300 text-sm hover:border-neutral-400">Discord</a>
+        <a href="#invest" className="rounded-2xl px-5 py-2.5 bg-emerald-600 text-white text-sm hover:bg-emerald-700">Invest Now</a>
+      </div>
+    </div>
+  </section>
+
+  {/* Footer */}
+  <footer className="border-t border-neutral-200">
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 text-sm flex flex-col md:flex-row items-center justify-between gap-3">
+      <p className="text-neutral-600">© {new Date().getFullYear()} Heart of Earth DAO. All rights reserved.</p>
+      <div className="flex gap-4 text-neutral-600">
+        <a href="#" className="hover:text-neutral-900">Privacy</a>
+        <a href="#" className="hover:text-neutral-900">Terms</a>
+        <a href="#" className="hover:text-neutral-900">Contact</a>
+      </div>
+    </div>
+  </footer>
+</div>
+
+); }
